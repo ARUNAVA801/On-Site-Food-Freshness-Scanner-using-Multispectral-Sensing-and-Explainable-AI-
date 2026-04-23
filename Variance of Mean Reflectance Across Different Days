@@ -1,0 +1,15 @@
+
+all_day_means = np.array(list(all_mean_reflectance.values())) # Convert the mean reflectance values to a NumPy array
+
+all_day_means =  all_day_means / np.max(all_day_means) # Normalize the mean reflectance values by dividing by the maximum value across all days
+
+variance_across_days = np.var(all_day_means, axis=0) # Calculate the variance of mean reflectance across different days
+
+plt.figure(figsize=(10, 6))
+plt.plot(wavelength, variance_across_days, label="Variance of Mean Reflectance Across Days", color='purple', linewidth=2) # Plot the variance of mean reflectance across days
+plt.xlabel("Wavelength")
+plt.ylabel("Variance of Across Days")
+plt.title("Variance of Mean Reflectance Across Different Days")
+plt.legend()
+plt.grid(True)
+plt.show()
