@@ -1,0 +1,116 @@
+import pandas as pd 
+from tkinter import Tk
+from tkinter.filedialog import askopenfilenames
+import matplotlib.pyplot as plt
+import numpy as np
+
+root = Tk() # Create a Tkinter root window
+root.withdraw() # Hide the root window
+root.lift() # Bring the root window to the front
+root.attributes('-topmost', True) # Ensure the file dialog is on top
+root.update() # Update the root window to apply changes
+
+# all_reflectance = []
+all_mean_reflectance = {}
+# day_mean_reflectance = []
+
+while True: # Open a file dialog to select CSV files until the user cancels
+    all_reflectance = [] # Initialize a list to store reflectance values for each file
+    day_name = input("Enter the day name (or 'exit' to quit): ")
+    if day_name.lower() == 'exit':
+        print("Exiting the program.")
+        break
+     
+    file_paths = askopenfilenames(title="Select a CSV file", parent = root ) # Open a file dialog to select a CSV file
+
+    if not file_paths:
+        break
+
+    print(f"Selected files: {file_paths}")
+
+    if len(file_paths) == 0:
+      print("No files selected.")
+      continue   
+
+    for file_no,file_path in enumerate(file_paths):
+      
+    #   all_mean_reflectance[day_name] = reflectance
+
+      
+      df = pd.read_csv(file_path, skiprows = 23, sep = '\s+', header = None ) # Read the selected CSV file into a DataFrame
+      wavelength = df.iloc[:, 0].values # Extract the first column as X values
+      reflectance = df.iloc[:, -1].values # Extract the last column as Y values
+      # reflectance = reflectance / reflectance.max() # Normalize the reflectance values by dividing by the maximum value
+      all_reflectance.append(reflectance) # Append the reflectance values to the list
+      print("X values:", wavelength) # Print the X values
+      print("Y values:", reflectance) # Print the Y values
+      
+      
+      # plt.plot(wavelength, reflectance, label=f"File {file_no+1}", alpha=0.5) # Plot the reflectance values against the wavelength with a label for each file
+
+
+    mean_reflectance = np.mean(all_reflectance, axis=0) # Calculate the mean reflectance across all files
+    std_dev = np.std(all_reflectance, axis=0) # Calculate the standard deviation of reflectance across all files
+    # all_mean_reflectance.append(mean_reflectance) # Append the mean reflectance to the list #wrong approach, need to store in a dictionary with day name as key
+    all_mean_reflectance[day_name] = mean_reflectance
+
+    for i, reflectance in enumerate(all_reflectance):
+       plt.plot(wavelength, reflectance, label=f"File {i+1} {day_name}", alpha=0.5) # Plot each reflectance with some transparency
+    plt.plot(wavelength, mean_reflectance, label=f"Mean Reflectance {day_name}", color='black', linewidth=2) # Plot the mean reflectance
+  
+       
+
+    for i, r in enumerate(all_reflectance):
+        diff = np.mean(np.abs(r - mean_reflectance))
+        rel_diff = diff / np.mean(mean_reflectance)
+        print(f"File {i+1} - Mean Absolute Difference from Mean Reflectance: {diff}")
+        print(f"File {i+1} - Relative Difference from Mean Reflectance: {rel_diff:.2%}")
+
+
+
+    # plt.plot(wavelength, reflectance , label=f"File {i+1}", alpha=0.5) # Plot each reflectance with some transparency
+    # plt.plot(wavelength, mean_reflectance, label="Mean Reflectance", color='black', linewidth=2) # Plot the mean reflectance
+# plt.plot(wavelength, std_dev, label="Standard Deviation", color='red', linewidth=2) # Plot the standard deviation of reflectance
+# plt.fill_between(wavelength, mean_reflectance - std_dev, mean_reflectance + std_dev, color='gray', alpha=0.5, label="Mean ± Std Dev") # Fill the area between mean ± standard deviation
+
+# for i, mean_reflectance in enumerate(all_mean_reflectance):
+#     plt.plot(wavelength, mean_reflectance + std_dev, mean_reflectance - std_dev, label=f"Mean Reflectance - Day {day_name}", linewidth=2, color = "black") # Plot the mean reflectance for each day
+    plt.xlabel("Wavelength")
+    plt.ylabel("Reflectance")
+    plt.title("Spectral Data")
+    plt.legend()
+    plt.grid(True)
+    plt.show()
+
+
+for day_name, mean_reflectance in all_mean_reflectance.items():
+       plt.plot(wavelength, mean_reflectance, label=f"Mean Reflectance {day_name}", alpha=0.5) # Plot each reflectance with some transparency
+       plt.xlabel("Wavelength")
+       plt.ylabel("Reflectance")
+       plt.title("Spectral Data")
+       plt.legend()
+       plt.grid(True)
+
+# plt.plot(wavelength, mean_reflectance, label=f"Mean Reflectance {day_name}", color='black', linewidth=2) # Plot the mean reflectance
+plt.show()
+
+ 
+print(all_mean_reflectance.keys()) # Print the keys of the all_mean_reflectance dictionary to check the day names
+
+diff_mean_reflectance_18_01_24 = np.abs(all_mean_reflectance['18_01_24'] - all_mean_reflectance['17_01_24'])
+diff_mean_reflectance_21_01_24 = np.abs(all_mean_reflectance['21_01_24'] - all_mean_reflectance['17_01_24'])
+diff_mean_reflectance_01_02_24 = np.abs(all_mean_reflectance['01_02_24'] - all_mean_reflectance['17_01_24'])
+
+plt.plot(wavelength, diff_mean_reflectance_18_01_24, label=f"Difference between 18-01-24 and 17-01-24", color='red', linewidth=2) # Plot the difference between mean reflectance of day 1 and day 2
+plt.plot(wavelength, diff_mean_reflectance_21_01_24, label=f"Difference between 21-01-24 and 17-01-24", color='blue', linewidth=2) # Plot the difference between mean reflectance of day 1 and day 3
+plt.plot(wavelength, diff_mean_reflectance_01_02_24, label=f"Difference between 01-02-24 and 17-01-24", color='green', linewidth=2) # Plot the difference between mean reflectance of day 1 and day
+plt.xlabel("Wavelength")
+plt.ylabel("Reflectance")
+plt.title("Difference Spectra Related to Fresh Sample (17-01-24)")
+plt.legend()
+plt.grid(True)
+plt.show()
+
+root.destroy() # Destroy the Tkinter root window after the file dialog is closed
+
+
