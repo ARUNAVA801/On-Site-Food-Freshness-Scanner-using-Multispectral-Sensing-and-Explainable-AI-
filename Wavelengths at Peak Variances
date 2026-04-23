@@ -1,0 +1,31 @@
+valid_wavelength_indices = np.where((wavelength > 450) & (wavelength < 2200))[0] # Get the indices of wavelengths between 450 and 2200 nm
+
+print(type(valid_wavelength_indices), " ",  valid_wavelength_indices.shape)
+
+
+from scipy.signal import find_peaks
+
+peaks, _ = find_peaks(variance_across_days[valid_wavelength_indices], distance=35) # find local maxima or peaks in the variance curve.
+
+# peak_wavelengths_indices = np.sort(valid_wavelength_indices[valid_variance_indices][peaks])
+
+peak_wavelengths_indices = valid_wavelength_indices[peaks] # Get the corresponding wavelength indices for the peaks found in the variance curve
+
+peak_wavelengths = wavelength[peak_wavelengths_indices]
+
+peak_variances = variance_across_days[peak_wavelengths_indices]
+
+print(peak_wavelengths, " ", peak_wavelengths.shape)
+
+print(peak_variances, " ", peak_variances.shape)  #FILTERED PEAK VARIANCES
+
+
+plt.figure(figsize=(10, 6))
+# plt.plot(peak_wavelengths, peak_variance, label = 'peak variance')
+plt.plot(wavelength[valid_wavelength_indices], variance_across_days[valid_wavelength_indices], label='filtered variance')
+plt.scatter(peak_wavelengths, peak_variances, color='red', label='peaks')
+plt.xlabel('wavelength')
+plt.ylabel("variance")
+plt.legend()
+plt.grid(True)
+plt.show()
